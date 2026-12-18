@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="bn"><head></head><body>Put your HTML text here
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#c62828">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rute Chart PWA">
+<title>Rute Chart Wise All Outlet Name</title>
+
+<link id="pwa-manifest-link" rel="manifest">
+<link id="pwa-icon-link" rel="icon" type="image/svg+xml">
+<link id="pwa-apple-icon" rel="apple-touch-icon">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+  :root{
+    --primary:#c62828;--accent:#1565c0;--green-dark:#14532d;--bg:#f1f5f9;
+    --card:#ffffff;--text:#0f172a;--border:#cbd5e1;
+  }
+  *{box-sizing:border-box;font-family:'Segoe UI',Roboto,'Noto Sans Bengali',Arial,sans-serif;}
+  body{margin:0;background:var(--bg);color:var(--text);padding-bottom:84px;}
+
+  .auth-gate{
+    position:fixed;inset:0;z-index:999;
+    background:linear-gradient(135deg,#7f1d1d,#c62828 55%,#1e3a8a);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .auth-card{
+    width:100%;max-width:390px;background:#fff;border-radius:14px;
+    padding:20px;box-shadow:0 18px 45px rgba(0,0,0,.35);
+  }
+  .auth-brand{text-align:center;margin-bottom:14px;}
+  .auth-brand h2{margin:0;font-size:18px;font-weight:900;color:var(--primary);}
+  .auth-brand small{color:#475569;font-weight:700;font-size:11.5px;}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;}
+  .auth-tab{
+    padding:9px;border:1px solid var(--border);border-radius:8px;
+    background:#f8fafc;font-weight:900;font-size:12px;cursor:pointer;color:#334155;
+  }
+  .auth-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .auth-field{margin-bottom:10px;}
+  .auth-field label{display:block;font-size:11.5px;font-weight:800;margin-bottom:4px;color:#1e293b;}
+  .auth-field input{width:100%;padding:9px 10px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;}
+  .auth-check{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:12px;}
+  .auth-submit{width:100%;padding:10px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:13px;font-weight:900;cursor:pointer;}
+  .auth-msg{margin-top:8px;font-size:11.5px;font-weight:800;text-align:center;min-height:16px;}
+  .auth-msg.err{color:#b91c1c;}
+  .auth-msg.ok{color:#15803d;}
+
+  .topbar{
+    background:linear-gradient(135deg,var(--primary),#991b1b);color:#fff;padding:10px 12px;
+    position:sticky;top:0;z-index:120;box-shadow:0 2px 8px rgba(0,0,0,.2);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .topbar h1{margin:0;font-size:14px;font-weight:900;line-height:1.2;}
+  .topbar small{font-size:10px;opacity:.95;display:block;}
+  .btn-icon{background:rgba(255,255,255,.22);border:none;color:#fff;padding:6px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;}
+  .btn-install{background:#fff;color:var(--primary);border:none;padding:6px 9px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;}
+
+  .pwa-banner{
+    background:#ecfdf5;border-bottom:1px solid #86efac;color:#14532d;
+    padding:5px 12px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+
+  .bottom-nav{
+    position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--border);
+    display:grid;grid-template-columns:repeat(7,1fr);z-index:200;box-shadow:0 -2px 10px rgba(0,0,0,.1);
+  }
+  .nav-btn{border:none;background:none;padding:6px 1px;font-size:9px;font-weight:800;color:#475569;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;}
+  .nav-btn span.ico{font-size:14px;}
+  .nav-btn.active{color:var(--primary);background:#fef2f2;border-top:3px solid var(--primary);}
+
+  .page{display:none;padding:10px;}
+  .page.active{display:block;}
+  .card{background:var(--card);border-radius:10px;padding:10px;margin-bottom:10px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .card-title{font-size:13.5px;font-weight:900;color:var(--primary);margin:0 0 8px 0;border-bottom:2px solid #e2e8f0;padding-bottom:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+
+  .vc-symbol,.sb-symbol{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;vertical-align:middle;flex-shrink:0;}
+  .vc-symbol svg,.sb-symbol svg{width:100%;height:100%;display:block;}
+
+  .route-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;}
+  .route-tab{flex:0 0 auto;border:1px solid var(--border);background:#fff;padding:7px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;color:#1e293b;}
+  .route-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+  .outlet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:7px;max-height:280px;overflow-y:auto;}
+  .outlet-item{border:1px solid var(--border);border-radius:8px;padding:8px;background:#fff;cursor:pointer;}
+  .outlet-item.selected{border:2px solid var(--accent);background:#eff6ff;}
+  .outlet-name{font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .outlet-pending{color:#dc2626;}
+  .outlet-done{color:#15803d;}
+  .outlet-meta{font-size:10.5px;color:#475569;margin-top:3px;}
+  .badge{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;padding:2px 5px;border-radius:4px;font-weight:800;margin-right:3px;margin-top:3px;}
+  .badge-vc{background:#e0f7fa;color:#006064;border:1px solid #80deea;}
+  .badge-sb{background:#fff8e1;color:#e65100;border:1px solid #ffe082;}
+  .badge-ws{background:#ede9fe;color:#4c1d95;border:1px solid #c4b5fd;font-weight:900;}
+  .badge-ok{background:#dcfce7;color:#166534;}
+  .badge-no{background:#fee2e2;color:#991b1b;}
+
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{width:100%;border-collapse:collapse;font-size:11px;}
+  th,td{border:1px solid #cbd5e1;padding:4px 5px;text-align:center;white-space:nowrap;}
+  th{background:#f1f5f9;font-weight:900;color:#0f172a;}
+  td.left,th.left{text-align:left;}
+  .merged-hdr{background:#1e3a8a !important;color:#fff !important;font-weight:900;}
+  .merged-hdr-green{background:#14532d !important;color:#fff !important;}
+  .merged-hdr-orange{background:#c2410c !important;color:#fff !important;}
+  .ach-100{background:#14532d !important;color:#fff !important;font-weight:900;}
+  .ach-80{background:#bbf7d0 !important;color:#14532d !important;font-weight:900;}
+  .ach-low{background:#fee2e2 !important;color:#991b1b;font-weight:700;}
+
+  input[type="text"],input[type="number"],select{padding:6px 8px;border:1px solid #94a3b8;border-radius:6px;font-size:12px;background:#fff;}
+  .btn{padding:6px 10px;border:none;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-blue{background:var(--accent);color:#fff;}
+  .btn-green{background:#15803d;color:#fff;}
+  .btn-orange{background:#ea580c;color:#fff;}
+  .btn-dark{background:#334155;color:#fff;}
+  .btn-sm{padding:2px 6px;font-size:10px;border-radius:4px;}
+  .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+
+  .memo-box{width:100%;max-width:348px;margin:10px auto;background:#fff;border:1.5px dashed #111;padding:10px;font-family:'Courier New',monospace,'Noto Sans Bengali';color:#000;font-size:11px;}
+  .memo-center{text-align:center;}
+  .memo-bold{font-weight:900;}
+  .memo-header-grid{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:4px;}
+  .slot-bottle{width:64px;height:110px;object-fit:contain;display:block;margin:0 auto;cursor:pointer;}
+  .slot-banner{width:100%;height:42px;object-fit:contain;display:block;margin:0 auto 2px auto;cursor:pointer;}
+  .slot-qr{width:96px;height:96px;object-fit:contain;display:block;margin:6px auto;cursor:pointer;}
+  .photo-picker-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;}
+
+  .memo-split{
+    display:grid;grid-template-columns:minmax(0,1fr) 4px minmax(0,1fr);
+    align-items:stretch;border-top:1px dashed #000;border-bottom:1px dashed #000;
+    padding:6px 0;margin:6px 0;font-size:9.8px;line-height:1.38;
+  }
+  .memo-col-left{padding-right:7px;text-align:left;font-weight:700;}
+  .memo-divider{background:#000;width:4px;border-radius:2px;}
+  .memo-col-right{padding-left:7px;text-align:left;font-weight:700;}
+  .memo-line{margin-bottom:2px;overflow-wrap:anywhere;}
+
+  .memo-table{width:100%;border-collapse:collapse;font-size:10px;margin:5px 0;}
+  .memo-table th,.memo-table td{border:1px solid #222;padding:2px 3px;white-space:normal;}
+  .sig-row{display:flex;justify-content:space-between;margin-top:26px;font-size:10.5px;font-weight:900;}
+
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;}
+  .cal-cell{border:1px solid #cbd5e1;border-radius:6px;padding:6px 2px;text-align:center;font-size:10.5px;font-weight:800;cursor:pointer;background:#fff;}
+  .cal-cell.fri-open{background:#15803d;color:#fff;}
+  .cal-cell.fri-closed{background:#dc2626;color:#fff;}
+  .cal-cell.active-day{outline:2px solid var(--accent);}
+
+  .prod-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;max-height:230px;overflow-y:auto;}
+  .prod-btn{border:1px solid #cbd5e1;border-radius:7px;padding:7px;background:#f8fafc;text-align:left;cursor:pointer;}
+  .prod-btn strong{font-size:11.5px;color:#0f172a;display:block;}
+  .prod-btn small{font-size:10px;color:#475569;}
+  .chart-box{position:relative;height:230px;width:100%;margin-top:10px;}
+  .editable{cursor:pointer;text-decoration:underline dotted #1565c0;font-weight:800;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:8px;}
+  .kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;text-align:center;}
+  .kpi .val{font-size:14px;font-weight:900;color:var(--primary);}
+  .kpi .lbl{font-size:10px;color:#475569;font-weight:800;}
+
+  .settings-tabs{display:flex;gap:6px;margin-bottom:10px;}
+  .settings-tab{flex:1;padding:8px;border:1px solid var(--border);border-radius:8px;background:#f8fafc;font-weight:900;font-size:12px;cursor:pointer;}
+  .settings-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}
+  .form-field label{display:block;font-size:11px;font-weight:800;margin-bottom:3px;color:#334155;}
+  .form-field input{width:100%;}
+
+  @media print{
+    .auth-gate,.topbar,.pwa-banner,.bottom-nav,.photo-picker-bar,.btn-row,.card:not(:has(#printableMemo)){display:none !important;}
+    body{background:#fff;padding:0;margin:0;}
+    .page{display:block !important;padding:0;}
+    #printableMemo{width:58mm;max-width:58mm;margin:0;border:none;padding:2px;}
+  }
+</style>
+
+
+
+<div id="authGate" class="auth-gate" style="display: none;">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <h2>Rute Chart PWA</h2>
+      <small>PRAN Beverage Ltd. • Account Access</small>
+    </div>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+      <button type="button" class="auth-tab" id="tabSignupBtn" onclick="switchAuthTab('signup')">New Account</button>
+    </div>
+    <form id="authForm" onsubmit="handleAuthSubmit(event)">
+      <div class="auth-field">
+        <label for="authGmail">Gmail Address</label>
+        <input type="email" id="authGmail" required="" placeholder="example@gmail.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" required="" minlength="4" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <label class="auth-check">
+        <input type="checkbox" id="authAutoLogin" checked="">
+        পরবর্তীবার অটো লগইন চালু রাখুন
+      </label>
+      <button type="submit" class="auth-submit" id="authSubmitBtn">Login</button>
+      <div class="auth-msg" id="authMsg"></div>
+    </form>
+  </div>
+</div>
+
+<div id="appShell" style="display: block;">
+  <div class="topbar">
+    <div>
+      <h1>Rute Chart Wise All Outlet Name</h1>
+      <small id="topSubtitle">PRAN Beverage Ltd. • SR: Md. Raju • S.A Enterprise</small>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;">
+      <button class="btn-install" id="installPwaBtn" onclick="triggerInstallPWA()">📲 Install</button>
+      <button class="btn-icon" onclick="downloadHtmlAppFile()" title="Save index.html">⬇️ HTML</button>
+      <button class="btn-icon" onclick="exportBackup()">💾</button>
+      <button class="btn-icon" onclick="document.getElementById('importFile').click()">📂</button>
+      <button class="btn-icon" onclick="logoutUser()" title="Logout">🚪</button>
+      <button class="btn-icon" onclick="resetAllData()">♻️</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+  </div>
+
+  <div class="pwa-banner">
+    <span id="userSessionLabel">Account: sp506307.prangroup@gmail.com</span>
+    <span id="pwaStatusText">Ready</span>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div id="page1" class="page active">
+    <div class="card">
+      <div class="card-title">
+        <span>📍 Rute Chart Wise All Outlet Name</span>
+        <button class="btn btn-green" onclick="addOutletPrompt()">+ নতুন দোকান</button>
+      </div>
+      <div class="route-tabs" id="routeTabs"></div>
+      <div style="display:flex;gap:6px;margin:6px 0;">
+        <input type="text" id="outletSearch" placeholder="দোকানের নাম বা মোবাইল..." oninput="renderOutlets()" style="flex:1;">
+        <select id="outletFilter" style="width:115px;" onchange="renderOutlets()">
+          <option value="all">সব দোকান</option>
+          <option value="pending">🔴 বাকি</option>
+          <option value="done">🟢 সম্পন্ন</option>
+          <option value="vc">ফ্রিজ (VC)</option>
+          <option value="ws">Wh/s</option>
+        </select>
+      </div>
+      <div class="outlet-grid" id="outletGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🛒 Order Entry</span>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <span id="activeOutletBadge" style="font-size:11px;color:#1565c0;font-weight:900;">দোকান সিলেক্ট করুন</span>
+          <button class="btn btn-dark btn-sm" onclick="goSettingsTab('products')">Products Edit</button>
+        </div>
+      </div>
+      <input type="text" id="prodSearch" placeholder="পণ্য খুঁজুন..." oninput="renderProductGrid()" style="margin-bottom:6px;width:100%;">
+      <div class="prod-list" id="prodGrid"></div>
+      <div class="table-wrap" style="margin-top:8px;">
+        <table>
+          <thead>
+            <tr><th>SL No</th><th class="left">Product Name</th><th>Pcs/Ctn</th><th>Ctn Qty</th><th>Rate</th><th>Price(TK)</th><th>✖</th></tr>
+          </thead>
+          <tbody id="orderEntryBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="saveOrderToOutlet()">✅ অর্ডার সেভ</button>
+        <button class="btn btn-orange" onclick="clearCurrentOrder()">🔄 ক্লিয়ার</button>
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px;font-weight:800;">
+          ডিসকাউন্ট-: <input type="number" id="memoDiscount" value="0" style="width:70px;" oninput="renderMemo()">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🧾 Thermal Bluetooth Memo</span>
+        <button class="btn btn-dark btn-sm" onclick="resetMemoPhotos()">ছবি রিসেট</button>
+      </div>
+
+      <div class="photo-picker-bar">
+        <button type="button" class="btn btn-blue btn-sm" onclick="pickSlotPhoto('leftBottle')">🖼️ ছবি ১: বাম বোতল</button>
+        <button type="button" class="btn btn-blue btn-sm" onclick="pickSlotPhoto('banner')">🖼️ ছবি ২: ব্যানার</button>
+        <button type="button" class="btn btn-blue btn-sm" onclick="pickSlotPhoto('rightBottle')">🖼️ ছবি ৩: ডান বোতল</button>
+        <button type="button" class="btn btn-blue btn-sm" onclick="pickSlotPhoto('qr')">🖼️ ছবি ৪: QR কোড</button>
+      </div>
+      <input type="file" id="photoFileInput" accept="image/*" style="display:none">
+
+      <div id="printableMemo" class="memo-box">
+        <div class="memo-header-grid">
+          <img id="imgLeftBottle" class="slot-bottle" alt="Left Bottle" onclick="pickSlotPhoto('leftBottle')">
+          <div class="memo-center">
+            <img id="imgBanner" class="slot-banner" alt="Banner" onclick="pickSlotPhoto('banner')">
+            <div class="memo-bold" style="font-size:15px;">INVOICE</div>
+            <div class="memo-bold" style="font-size:11.5px;" id="mCompName">PRAN Beverage Ltd. (PBL)</div>
+            <div class="memo-bold" style="font-size:9px;" id="mCompAddr">105 Pragati Sarani, Middle Badda, Dhaka-1212</div>
+            <div class="memo-bold" style="font-size:9.5px;">SR: <span id="mSrName">Md. Raju</span> | Call: <span id="mSrCall">01703-793414</span></div>
+          </div>
+          <img id="imgRightBottle" class="slot-bottle" alt="Right Bottle" onclick="pickSlotPhoto('rightBottle')">
+        </div>
+
+        <div class="memo-split">
+          <div class="memo-col-left">
+            <div class="memo-line"><b>Outlet Name:</b> <span id="mOutletName">করিম স্টোর</span></div>
+            <div class="memo-line"><b>Address:</b> <span id="mOutletAddr">পুলিশ লাইন</span></div>
+            <div class="memo-line"><b>Outlet ID No:</b> <span id="mOutletId"></span></div>
+            <div class="memo-line"><b>Customer Mobile:</b> <span id="mOutletMob">01518755412</span></div>
+            <div class="memo-line"><b>Order Date:</b> <span id="mOrderDate">17-Dec-2026</span></div>
+          </div>
+          <div class="memo-divider" aria-hidden="true"></div>
+          <div class="memo-col-right">
+            <div class="memo-line"><b>Distributor Name:</b> <span id="mDistName">S.A Enterprise</span></div>
+            <div class="memo-line"><b>Address:</b> <span id="mDistAddr">Sardi Road. Joydebpur. Gazipur Sadar.</span></div>
+            <div class="memo-line"><b>SR Staff ID:</b> <span id="mSrId">506307</span></div>
+            <div class="memo-line"><b>Delivery Date:</b> <span id="mDelivDate">19-Dec-2026</span></div>
+          </div>
+        </div>
+
+        <table class="memo-table">
+          <thead><tr><th>SL</th><th style="text-align:left;">Product</th><th>Qty</th><th>Rate</th><th>TK</th></tr></thead>
+          <tbody id="memoItemsBody"></tbody>
+        </table>
+        <div style="text-align:right;font-size:11px;margin-top:4px;">
+          <div><b>মোট বিল:</b> <span id="mTotalBill">0</span> TK</div>
+          <div><b>ডিসকাউন্ট-:</b> <span id="mDiscount">0</span> TK</div>
+          <div style="border-top:1px solid #000;font-size:12.5px;"><b>মোট পরিশোধ বিল:</b> <span id="mNetBill">0</span> TK</div>
+        </div>
+
+        <img id="imgQrCode" class="slot-qr" alt="QR Code" onclick="pickSlotPhoto('qr')">
+
+        <div class="sig-row"><div>Signature</div><div>Customers Signature</div></div>
+        <div class="memo-center" style="margin-top:8px;font-size:9.3px;border-top:1px dashed #000;padding-top:4px;">
+          <div><b>"ইঁদুরে কাটা পণ্য ফেরত নেওয়া হয় না"</b></div>
+          <div><b>"আপনার অর্ডারকৃত পণ্য বুঝে পাওয়ার পর উক্ত পণ্যের মূল্য পরিশোধ করুন"</b></div>
+          <div><b>(DSR Name: Md, Parvez_Call: 01839-939791)</b></div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ প্রিন্ট / Save PDF</button>
+        <button class="btn btn-blue" onclick="shareToBluetoothPrint()">📶 Bluetooth Print</button>
+        <button class="btn btn-green" onclick="downloadMemoPDF()">📄 PDF Download</button>
+        <button class="btn btn-dark" onclick="copyMemoText()">📋 Copy</button>
+        <button class="btn btn-orange" onclick="downloadMemoTxt()">⬇️ .TXT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div id="page2" class="page">
+    <div class="card">
+      <div class="card-title"><span>📅 ক্যালেন্ডার (১-৩১)</span><span class="editable" onclick="editTextField('monthName')" id="p2MonthLbl">January-2026</span></div>
+      <div class="cal-grid" id="calGridP2"></div>
+      <small style="display:block;margin-top:5px;color:#475569;">শুক্রবারে ক্লিক করে খোলা (সবুজ) / বন্ধ (লাল) করুন।</small>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🎯 Catagory Wise TGT Setup</span></div>
+      <div style="font-size:11.5px;font-weight:900;background:#eef2ff;padding:8px;border-radius:6px;margin-bottom:8px;">
+        Catagory Wise Daily Target Setup Report of SR. <span class="editable" onclick="editTextField('srName')" id="p2SrName">Md Raju</span><br>
+        Date: <span id="p2DateDisplay">01-January-2026</span> - Route Name: <span id="p2RouteDisplay">Bilashpur</span> -
+        Total Outlet Qty: <span class="editable" onclick="editNumberField('totalOutletQty')" id="p2OutQty">100</span> -
+        Total WholSale Qty: <span class="editable" onclick="editNumberField('totalWholesaleQty')" id="p2WsQty">5</span> -
+        Total VC Cooler Qty: <span class="editable" onclick="editNumberField('totalVcQty')" id="p2VcQty">4</span> -
+        Total Super Shop Qty: <span class="editable" onclick="editNumberField('totalSuperShopQty')" id="p2SsQty">3</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th colspan="4" class="merged-hdr">Today Target Setup</th>
+              <th colspan="3" class="merged-hdr-orange">Half Summary Report</th>
+              <th colspan="5" class="merged-hdr-green">Full Summary Report</th>
+            </tr>
+            <tr>
+              <th>SL No</th><th class="left">Product Name</th><th>Target Ctn Qty</th><th>Target Ctn Value</th>
+              <th>Till Now Order</th><th>Target Short</th><th>Achiv_%</th>
+              <th>Total Order Ctn Qty</th><th>Total Order Ctn Value</th><th>Total Shortfall</th><th>Total Achiv_%</th><th>Total RDT</th>
+            </tr>
+          </thead>
+          <tbody id="catTgtBody"></tbody>
+        </table>
+      </div>
+      <div class="chart-box"><canvas id="catChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div id="page3" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>📊 My Daily TGT vs Sales Report</span>
+        <span style="font-size:11px;">SR: <b class="editable" onclick="editTextField('srName')" id="p3SrName">Md Raju</b> | Target: <b class="editable" onclick="editNumberField('monthlyTarget')" id="p3MTarget">100000</b> | <b class="editable" onclick="editTextField('monthName')" id="p3Month">January-2026</b></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val" id="kpiMonthlyTgt">100,000</div><div class="lbl">Monthly Target</div></div>
+        <div class="kpi"><div class="val" id="kpiWorkingDay">28</div><div class="lbl">Working Day Left</div></div>
+        <div class="kpi"><div class="val" id="kpiTotalOrder">0</div><div class="lbl">Total Order</div></div>
+        <div class="kpi"><div class="val" id="kpiTotalSales">0</div><div class="lbl">Total Sales</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Daily Tgt</th><th>Daily Order</th><th>Daily Return</th><th>Daily Sales</th><th>Daily WholSale</th><th>Daily Comisn</th><th>Daily Only Sales</th><th>Daily Achieve %</th><th>Daily Target Shortfal</th><th>Daily Total RDT</th><th>Working Day</th>
+            </tr>
+          </thead>
+          <tbody id="dailyReportBody"></tbody>
+        </table>
+      </div>
+      <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🎯 Route Wise Week Target Report</span></div>
+      <div id="weeklyTablesContainer"></div>
+      <div class="chart-box"><canvas id="weeklyChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4 -->
+  <div id="page4" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span id="p4FridgeHdr"></span>
+          ND &amp; VC Cooler Dashboard
+        </span>
+      </div>
+      <div class="kpi-grid" id="ndKpiGrid"></div>
+      <div class="chart-box"><canvas id="ndChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🏪 Outlet ND, Wh/s &amp; VC Cooler Status</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Route</th><th class="left">Outlet</th><th>ND</th><th>VC Cooler Status</th><th>Action</th></tr></thead>
+          <tbody id="ndTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5 -->
+  <div id="page5" class="page">
+    <div class="card">
+      <div class="card-title"><span>📈 All Target V/s Achievement % Report-January-26</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">Product</th>
+              <th colspan="2" class="merged-hdr">Daily Total Target Report</th>
+              <th colspan="2" class="merged-hdr-orange">Daily Total Target v/s Daily Total Order Achievement%</th>
+              <th colspan="2" class="merged-hdr-green">Daily Total Sales</th>
+              <th colspan="3">Daily Return</th>
+              <th colspan="2">Shortfall</th>
+              <th colspan="2">Achievement %</th>
+            </tr>
+            <tr>
+              <th>Ctn</th><th>Value</th><th>Ord Ctn</th><th>Ord Value</th><th>Sal Ctn</th><th>Sal Value</th>
+              <th>Ret Ctn</th><th>Ret Value</th><th>%</th><th>Tgt-Ord</th><th>Ord-Sal</th><th>Ord%</th><th>Sal%</th>
+            </tr>
+          </thead>
+          <tbody id="p5Body"></tbody>
+        </table>
+      </div>
+      <div class="chart-box"><canvas id="p5PieChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 6 -->
+  <div id="page6" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>📦 SA Enterprise Stock Report (SR: Md Raju, January-2026)</span>
+        <button class="btn btn-green btn-sm" onclick="addNewProductPrompt()">+ নতুন পণ্য</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SL</th><th class="left">Product</th><th>Pcs</th><th>Ctn Price</th><th>Opening Stock</th><th>Delivery</th><th>Return</th><th>Chalan</th><th>Running Stock</th><th>Update Stock</th><th>Status %</th><th>✖</th>
+            </tr>
+          </thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </div>
+      <div class="chart-box"><canvas id="stockPieChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 7: SETTINGS -->
+  <div id="page7" class="page">
+    <div class="card">
+      <div class="card-title"><span>⚙️ Settings</span></div>
+      <div class="settings-tabs">
+        <button class="settings-tab active" id="tabProfileBtn" onclick="switchSettingsTab('profile')">Profile</button>
+        <button class="settings-tab" id="tabProductsBtn" onclick="switchSettingsTab('products')">Products Edit</button>
+      </div>
+
+      <div id="settingsProfilePane">
+        <div class="form-grid">
+          <div class="form-field"><label>Company Name</label><input type="text" id="cfgCompName"></div>
+          <div class="form-field"><label>Company Address</label><input type="text" id="cfgCompAddr"></div>
+          <div class="form-field"><label>Distributor Name</label><input type="text" id="cfgDistName"></div>
+          <div class="form-field"><label>Distributor Address</label><input type="text" id="cfgDistAddr"></div>
+          <div class="form-field"><label>SR Name</label><input type="text" id="cfgSrName"></div>
+          <div class="form-field"><label>SR Call</label><input type="text" id="cfgSrCall"></div>
+          <div class="form-field"><label>SR Staff ID</label><input type="text" id="cfgSrId"></div>
+          <div class="form-field"><label>Order Date</label><input type="text" id="cfgOrderDate"></div>
+          <div class="form-field"><label>Delivery Date</label><input type="text" id="cfgDelivDate"></div>
+          <div class="form-field"><label>Month-Year</label><input type="text" id="cfgMonthName"></div>
+          <div class="form-field"><label>Monthly Target (TK)</label><input type="number" id="cfgMonthlyTarget"></div>
+          <div class="form-field"><label>Total Working Days</label><input type="number" id="cfgWorkingDays"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="saveProfileSettings()">💾 Profile Save</button>
+        </div>
+      </div>
+
+      <div id="settingsProductsPane" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b>সব প্রোডাক্ট (২৭টি + কাস্টম)</b>
+          <button class="btn btn-green btn-sm" onclick="addNewProductPrompt()">+ নতুন পণ্য যোগ</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>SL</th><th class="left">Product Name</th><th>Pcs/Ctn</th><th>Ctn Price</th><th>Unit Rate</th><th>Action</th></tr>
+            </thead>
+            <tbody id="settingsProdBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📄 index.html Export &amp; .txt প্রতিরোধ</span></div>
+      <div style="font-size:11.5px;color:#334155;line-height:1.5;">
+        Android Save ডায়ালগ অনেক সময় <b>.txt</b> যুক্ত করে দেয়। নিচের <b>Download index.html</b> বোতাম চাপলে সরাসরি <code>index.html</code> ডাউনলোড হবে (অথবা GitHub-এ <b>Add file → Create new file</b> দিয়ে নাম <code>index.html</code> লিখে কোড পেস্ট করুন)।
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="downloadHtmlAppFile()">⬇️ Download index.html</button>
+        <button class="btn btn-dark" onclick="copyFullHtmlSource()">📋 Copy Full HTML</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchPage(1,this)"><span class="ico">🏪</span>Route</button>
+    <button class="nav-btn" onclick="switchPage(2,this)"><span class="ico">🎯</span>TGT</button>
+    <button class="nav-btn" onclick="switchPage(3,this)"><span class="ico">📊</span>Daily</button>
+    <button class="nav-btn" onclick="switchPage(4,this)"><span class="ico">❄️</span>ND/VC</button>
+    <button class="nav-btn" onclick="switchPage(5,this)"><span class="ico">📈</span>Vs%</button>
+    <button class="nav-btn" onclick="switchPage(6,this)"><span class="ico">📦</span>Stock</button>
+    <button class="nav-btn" onclick="switchPage(7,this)"><span class="ico">⚙️</span>Set</button>
+  </div>
+</div>
+
+<script>
+const AUTH_USERS_KEY = 'rute_pwa_users_v1';
+const AUTH_SESSION_KEY = 'rute_pwa_session_v1';
+let authMode = 'login';
+
+function getUsers(){
+  try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveUsers(u){ localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(u)); }
+
+async function hashPassword(pw){
+  if (window.crypto && crypto.subtle && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 2166136261;
+  for (let i = 0; i < pw.length; i++) { h ^= pw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'fb_' + (h >>> 0).toString(16);
+}
+
+function switchAuthTab(mode){
+  authMode = mode;
+  document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+  document.getElementById('tabSignupBtn').classList.toggle('active', mode === 'signup');
+  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Login' : 'Create Account';
+  document.getElementById('authMsg').textContent = '';
+  document.getElementById('authMsg').className = 'auth-msg';
+}
+
+async function handleAuthSubmit(e){
+  e.preventDefault();
+  const email = document.getElementById('authGmail').value.trim().toLowerCase();
+  const pw = document.getElementById('authPassword').value;
+  const autoLogin = document.getElementById('authAutoLogin').checked;
+  const msg = document.getElementById('authMsg');
+  const users = getUsers();
+  const pwHash = await hashPassword(pw);
+
+  if(authMode === 'signup'){
+    if(users[email]){
+      msg.textContent = 'এই Gmail দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। Login ট্যাবে যান।';
+      msg.className = 'auth-msg err';
+      return;
+    }
+    users[email] = { email, pwHash, createdAt: Date.now() };
+    saveUsers(users);
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email, autoLogin }));
+    enterApp(email);
+  } else {
+    if(!users[email]){
+      switchAuthTab('signup');
+      document.getElementById('authGmail').value = email;
+      msg.textContent = 'নতুন ইউজার! প্রথমে New Account Create করুন।';
+      msg.className = 'auth-msg err';
+      return;
+    }
+    if(users[email].pwHash !== pwHash){
+      msg.textContent = 'Password সঠিক নয়।';
+      msg.className = 'auth-msg err';
+      return;
+    }
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email, autoLogin }));
+    enterApp(email);
+  }
+}
+
+function enterApp(email){
+  document.getElementById('authGate').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('userSessionLabel').textContent = `Account: ${email}`;
+  renderAll();
+}
+
+function logoutUser(){
+  const raw = localStorage.getItem(AUTH_SESSION_KEY);
+  if(raw){
+    try{ const s = JSON.parse(raw); s.autoLogin = false; localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(s)); }catch{}
+  }
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('authGate').style.display = 'flex';
+  switchAuthTab('login');
+}
+
+(function initAuthGate(){
+  const users = getUsers();
+  const hasAnyUser = Object.keys(users).length > 0;
+  let session = null;
+  try{ session = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); }catch{}
+
+  if(session && session.autoLogin && users[session.email]){
+    document.getElementById('authGmail').value = session.email;
+    enterApp(session.email);
+    return;
+  }
+  if(!hasAnyUser){
+    switchAuthTab('signup');
+    document.getElementById('authMsg').textContent = 'নতুন ইউজার: প্রথমে New Account Create করুন।';
+    document.getElementById('authMsg').className = 'auth-msg ok';
+  } else {
+    switchAuthTab('login');
+    if(session && session.email) document.getElementById('authGmail').value = session.email;
+  }
+})();
+
+function sanitizeHtmlFileName(name){
+  let clean = String(name || 'index.html').trim();
+  clean = clean.replace(/\.txt$/i, '');
+  if(!/\.html?$/i.test(clean)) clean += '.html';
+  return clean;
+}
+function getFullHtmlSource(){
+  return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+}
+function downloadHtmlAppFile(){
+  const fileName = sanitizeHtmlFileName('index.html');
+  const html = getFullHtmlSource();
+  const blob = new Blob([html], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.setAttribute('type', 'text/html');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function copyFullHtmlSource(){
+  const html = getFullHtmlSource();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(html).then(()=>alert('সম্পূর্ণ index.html কোড কপি হয়েছে!'));
+  } else {
+    alert('ব্রাউজার কপি সাপোর্ট করছে না।');
+  }
+}
+
+function defaultPlaceholderSVG(label){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#475569">${label}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const PHOTO_SLOTS = {
+  leftBottle: { elId: 'imgLeftBottle', label: 'Bottle L' },
+  banner: { elId: 'imgBanner', label: 'Banner' },
+  rightBottle: { elId: 'imgRightBottle', label: 'Bottle R' },
+  qr: { elId: 'imgQrCode', label: 'QR Code' }
+};
+let activePhotoSlot = 'leftBottle';
+const photoFileInput = document.getElementById('photoFileInput');
+
+function pickSlotPhoto(slot){ activePhotoSlot = slot; photoFileInput.value = ''; photoFileInput.click(); }
+photoFileInput.addEventListener('change', () => {
+  const file = photoFileInput.files && photoFileInput.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { state.memoPhotos[activePhotoSlot] = reader.result; saveState(); renderMemoPhotos(); };
+  reader.readAsDataURL(file);
+});
+function renderMemoPhotos(){
+  Object.entries(PHOTO_SLOTS).forEach(([key, cfg]) => {
+    const img = document.getElementById(cfg.elId);
+    if(img) img.src = (state.memoPhotos && state.memoPhotos[key]) || defaultPlaceholderSVG(cfg.label);
+  });
+}
+function resetMemoPhotos(){
+  if(!confirm('মেমোর ৪টি ছবি রিসেট করবেন?')) return;
+  state.memoPhotos = { leftBottle:'', banner:'', rightBottle:'', qr:'' };
+  saveState(); renderMemoPhotos();
+}
+
+function fridgeSymbolSVG(){
+  return `<span class="vc-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="#006064" stroke-width="2.1" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" fill="#e0f7fa"/><line x1="5" y1="8.5" x2="19" y2="8.5"/><line x1="9" y1="5" x2="9" y2="7.2"/><line x1="9" y1="11.5" x2="9" y2="15.5"/></svg></span>`;
+}
+function billboardSymbolSVG(){
+  return `<span class="sb-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5" fill="#fff8e1"/><line x1="8" y1="15" x2="8" y2="21"/><line x1="16" y1="15" x2="16" y2="21"/></svg></span>`;
+}
+document.getElementById('p4FridgeHdr').innerHTML = fridgeSymbolSVG();
+
+(function initPWA(){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#c62828"/><text x="96" y="112" text-anchor="middle" font-size="68" font-family="Arial,sans-serif" font-weight="900" fill="#fff">PBL</text><text x="96" y="156" text-anchor="middle" font-size="22" font-family="Arial,sans-serif" font-weight="700" fill="#ffebee">ROUTE PWA</text></svg>`;
+  const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  document.getElementById('pwa-icon-link').href = iconUrl;
+  document.getElementById('pwa-apple-icon').href = iconUrl;
+  const manifest = {
+    name:'Rute Chart Wise All Outlet Name', short_name:'Rute Chart PWA',
+    start_url:'.', scope:'.', display:'standalone',
+    background_color:'#f1f5f9', theme_color:'#c62828',
+    icons:[{src:iconUrl, sizes:'192x192 512x512', type:'image/svg+xml', purpose:'any maskable'}]
+  };
+  document.getElementById('pwa-manifest-link').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+})();
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+async function triggerInstallPWA(){
+  if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
+  else alert('Chrome মেনু (⋮) থেকে "Add to Home screen" বা "Install app" চাপুন।');
+}
+
+const ROUTES = [
+  {id:'sat', day:'শনিবার', name:'Bilashpur', bn:'বিলাসপুর'},
+  {id:'sun', day:'রবিবার', name:'Chattar Bazar', bn:'চত্বর বাজার'},
+  {id:'mon', day:'সোমবার', name:'Chayabithi', bn:'ছায়াবীথি'},
+  {id:'tue', day:'মঙ্গলবার', name:'Sadar Hospital', bn:'সদর হাসপাতাল'},
+  {id:'wed', day:'বুধবার', name:'DUET Gate', bn:'ডুয়েট গেইট'},
+  {id:'thu', day:'বৃহস্পতিবার', name:'Lokhipura', bn:'লক্ষীপুরা'}
+];
+
+const INITIAL_DATA = {
+  compName:"PRAN Beverage Ltd. (PBL)", compAddr:"105 Pragati Sarani, Middle Badda, Dhaka-1212",
+  srName:"Md. Raju", srCall:"01703-793414", srId:"506307",
+  distName:"S.A Enterprise", distAddr:"Sardi Road. Joydebpur. Gazipur Sadar.",
+  orderDate:"17-Dec-2026", delivDate:"19-Dec-2026", monthName:"January-2026",
+  monthlyTarget:100000, workingDaysTotal:28,
+  totalOutletQty:100, totalWholesaleQty:5, totalVcQty:4, totalSuperShopQty:3,
+  activeRouteId:"sat", selectedOutletId:"sat-1", selectedDay:1,
+  friStatus:{"2":"closed","9":"closed","16":"closed","23":"closed","30":"closed"},
+  memoPhotos:{leftBottle:"",banner:"",rightBottle:"",qr:""},
+  outlets:[
+    {id:"sat-1",routeId:"sat",name:"করিম স্টোর",addr:"পুলিশ লাইন",code:"",mobile:"01518755412",vc:false,sb:false,ws:false,ordered:false,delivered:false,items:[]},
+    ...ROUTES.flatMap((r,ri)=>Array.from({length:9},(_,i)=>({
+      id:`${r.id}-${i+2}`,routeId:r.id,name:`${r.bn} স্টোর ${i+2}`,addr:`${r.bn} মোড়`,
+      code:`OUT-${(ri+1)*100+i+2}`,mobile:`01700000${ri}${i+2}`,
+      vc:i%3===1,sb:i%2===0,ws:i===8,ordered:false,delivered:false,items:[]
+    })))
+  ],
+  currentOrder:[],
+  products:[
+    {id:1,name:"Drinko-250ml",pcs:24,price:600},{id:2,name:"Power-200ml",pcs:24,price:415},{id:3,name:"Power-250ml",pcs:24,price:485},
+    {id:4,name:"Lacchi-80ml",pcs:96,price:800},{id:5,name:"Lacchi-200ml",pcs:24,price:402},{id:6,name:"Litchi-125ml",pcs:24,price:185},
+    {id:7,name:"Orange-125ml",pcs:24,price:185},{id:8,name:"Juice-200ml",pcs:24,price:370},{id:9,name:"Juice-250ml",pcs:24,price:440},
+    {id:10,name:"Max Cola-250ml",pcs:24,price:385},{id:11,name:"Max Cola-500ml",pcs:24,price:785},{id:12,name:"Max Cola-1L",pcs:12,price:595},
+    {id:13,name:"Max Cola-2L",pcs:6,price:555},{id:14,name:"Water-250ml",pcs:24,price:145},{id:15,name:"Water-500ml",pcs:24,price:216},
+    {id:16,name:"Water-1L",pcs:12,price:185},{id:17,name:"Water-2L",pcs:6,price:155},{id:18,name:"Surjo-200gm",pcs:150,price:3750},
+    {id:19,name:"Surjo-500gm",pcs:60,price:3900},{id:20,name:"Surjo-1Kg",pcs:30,price:3600},{id:21,name:"Surjo-2Kg_(N-Cp)",pcs:15,price:3600},
+    {id:22,name:"Surjo-2Kg_(Cp)",pcs:15,price:4500},{id:23,name:"Activo Soap-(10)",pcs:216,price:1530},{id:24,name:"Junior Biscuit-(10)",pcs:24,price:192},
+    {id:25,name:"PRAN Lolipop-(5)",pcs:100,price:345},{id:26,name:"Mama Wafer-(5)",pcs:72,price:278},{id:27,name:"Chocobin-(5)",pcs:24,price:96}
+  ],
+  targets:Object.fromEntries(Array.from({length:27},(_,i)=>[i+1,10])),
+  halfOrder:Object.fromEntries(Array.from({length:27},(_,i)=>[i+1,3])),
+  openingStock:Object.fromEntries(Array.from({length:27},(_,i)=>[i+1,10])),
+  chalanStock:Object.fromEntries(Array.from({length:27},(_,i)=>[i+1,15])),
+  returnStock:Object.fromEntries(Array.from({length:27},(_,i)=>[i+1,2])),
+  salesCtn:Object.fromEntries(Array.from({length:27},(_,i)=>[i+1,5]))
+};
+
+function defaultState(){ return JSON.parse(JSON.stringify(INITIAL_DATA)); }
+let state = JSON.parse(localStorage.getItem('rute_chart_pwa_v6') || 'null') || defaultState();
+let charts = {};
+
+function saveState(){ localStorage.setItem('rute_chart_pwa_v6', JSON.stringify(state)); }
+function achClass(pct){ return pct>=100?'ach-100':(pct>=80?'ach-80':'ach-low'); }
+function resetAllData(){
+  if(confirm('সব ডেটা রিসেট করবেন?')){ localStorage.removeItem('rute_chart_pwa_v6'); state=defaultState(); saveState(); renderAll(); }
+}
+
+function switchPage(n, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(n===7) fillProfileInputs();
+  renderAll();
+}
+function goSettingsTab(tab){ switchPage(7, document.querySelectorAll('.nav-btn')[6]); switchSettingsTab(tab); }
+function switchSettingsTab(tab){
+  const isP = tab==='profile';
+  document.getElementById('tabProfileBtn').classList.toggle('active', isP);
+  document.getElementById('tabProductsBtn').classList.toggle('active', !isP);
+  document.getElementById('settingsProfilePane').style.display = isP?'block':'none';
+  document.getElementById('settingsProductsPane').style.display = isP?'none':'block';
+  renderSettingsProducts();
+}
+
+function fillProfileInputs(){
+  cfgCompName.value=state.compName; cfgCompAddr.value=state.compAddr;
+  cfgDistName.value=state.distName; cfgDistAddr.value=state.distAddr;
+  cfgSrName.value=state.srName; cfgSrCall.value=state.srCall; cfgSrId.value=state.srId;
+  cfgOrderDate.value=state.orderDate; cfgDelivDate.value=state.delivDate;
+  cfgMonthName.value=state.monthName; cfgMonthlyTarget.value=state.monthlyTarget;
+  cfgWorkingDays.value=state.workingDaysTotal;
+}
+function saveProfileSettings(){
+  state.compName=cfgCompName.value.trim()||state.compName;
+  state.compAddr=cfgCompAddr.value.trim()||state.compAddr;
+  state.distName=cfgDistName.value.trim()||state.distName;
+  state.distAddr=cfgDistAddr.value.trim()||state.distAddr;
+  state.srName=cfgSrName.value.trim()||state.srName;
+  state.srCall=cfgSrCall.value.trim()||state.srCall;
+  state.srId=cfgSrId.value.trim()||state.srId;
+  state.orderDate=cfgOrderDate.value.trim()||state.orderDate;
+  state.delivDate=cfgDelivDate.value.trim()||state.delivDate;
+  state.monthName=cfgMonthName.value.trim()||state.monthName;
+  state.monthlyTarget=Number(cfgMonthlyTarget.value)||0;
+  state.workingDaysTotal=Number(cfgWorkingDays.value)||28;
+  saveState(); renderAll(); alert('Profile সেভ হয়েছে!');
+}
+
+function editTextField(key){ const v=prompt('নতুন মান লিখুন:',state[key]||''); if(v!==null && v.trim()!==''){state[key]=v.trim(); saveState(); renderAll();} }
+function editNumberField(key){ const v=Number(prompt('নতুন সংখ্যা লিখুন:',state[key]||0)); if(!isNaN(v)){state[key]=v; saveState(); renderAll();} }
+function editMapVal(mapName,id){ const v=Number(prompt('নতুন Ctn সংখ্যা লিখুন:',state[mapName][id]||0)); if(!isNaN(v)){state[mapName][id]=v; saveState(); renderAll();} }
+
+function addNewProductPrompt(){
+  const name=prompt('নতুন পণ্যের নাম:'); if(!name) return;
+  const pcs=Number(prompt('প্রতি কার্টুনে পিস:',24))||1;
+  const price=Number(prompt('১ কার্টুনের দাম (TK):',500))||0;
+  const id=Date.now();
+  state.products.push({id,name,pcs,price});
+  ['targets','halfOrder','openingStock','chalanStock','returnStock','salesCtn'].forEach(k=>state[k][id]=0);
+  saveState(); renderAll();
+}
+function editProductField(id,field){
+  const p=state.products.find(x=>x.id===id); if(!p) return;
+  const v=prompt(`নতুন ${field}:`,p[field]); if(v===null||v==='') return;
+  p[field]=field==='name'?v:(Number(v)||0); saveState(); renderAll();
+}
+function deleteProduct(id){
+  if(!confirm('পণ্যটি মুছে ফেলবেন?')) return;
+  state.products=state.products.filter(x=>x.id!==id);
+  state.currentOrder=state.currentOrder.filter(x=>x.id!==id);
+  saveState(); renderAll();
+}
+function renderSettingsProducts(){
+  document.getElementById('settingsProdBody').innerHTML = state.products.map((p,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td class="left editable" onclick="editProductField(${p.id},'name')">${p.name}</td>
+      <td class="editable" onclick="editProductField(${p.id},'pcs')">${p.pcs}</td>
+      <td class="editable" onclick="editProductField(${p.id},'price')">${p.price}</td>
+      <td>${(p.price/(p.pcs||1)).toFixed(2)}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="deleteProduct(${p.id})">✖</button></td>
+    </tr>`).join('');
+}
+
+function renderRouteTabs(){
+  document.getElementById('routeTabs').innerHTML = ROUTES.map(r=>{
+    const cnt = state.outlets.filter(o=>o.routeId===r.id).length;
+    return `<button class="route-tab ${r.id===state.activeRouteId?'active':''}" onclick="selectRoute('${r.id}')">${r.day}: ${r.bn} (${cnt})</button>`;
+  }).join('');
+}
+function selectRoute(id){
+  state.activeRouteId=id;
+  const first=state.outlets.find(o=>o.routeId===id);
+  if(first){ state.selectedOutletId=first.id; state.currentOrder=JSON.parse(JSON.stringify(first.items||[])); }
+  saveState(); renderAll();
+}
+
+function renderOutlets(){
+  const q=(document.getElementById('outletSearch').value||'').toLowerCase();
+  const f=document.getElementById('outletFilter').value;
+  const list=state.outlets.filter(o=>o.routeId===state.activeRouteId).filter(o=>{
+    if(!(o.name.toLowerCase().includes(q)||o.mobile.includes(q))) return false;
+    if(f==='pending') return !o.ordered;
+    if(f==='done') return o.ordered;
+    if(f==='vc') return o.vc;
+    if(f==='ws') return o.ws;
+    return true;
+  });
+  document.getElementById('outletGrid').innerHTML = list.map(o=>{
+    const sel=o.id===state.selectedOutletId?'selected':'';
+    const cls=o.ordered?'outlet-done':'outlet-pending';
+    return `<div class="outlet-item ${sel}" onclick="selectOutlet('${o.id}')">
+      <div class="outlet-name">
+        <span class="${cls}">${o.name}</span>
+        <span>
+          <button class="btn btn-dark btn-sm" onclick="event.stopPropagation();editOutlet('${o.id}')">✏️</button>
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();deleteOutlet('${o.id}')">✖</button>
+        </span>
+      </div>
+      <div class="outlet-meta">${o.addr} • ${o.mobile}</div>
+      <div>
+        ${o.ws?`<span class="badge badge-ws"><b>(Wh/s)</b></span>`:''}
+        <span class="badge ${o.ordered?'badge-ok':'badge-no'}">${o.ordered?'Ok ND ✅':'No ND ❌'}</span>
+        ${o.vc?`<span class="badge badge-vc">${fridgeSymbolSVG()} ${o.delivered?'Active ✅':'Inactive ❌'}</span>`:''}
+        ${o.sb?`<span class="badge badge-sb">${billboardSymbolSVG()} Signboard</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function selectOutlet(id){
+  state.selectedOutletId=id;
+  const o=state.outlets.find(x=>x.id===id);
+  if(o) state.currentOrder=JSON.parse(JSON.stringify(o.items||[]));
+  saveState(); renderAll();
+}
+function addOutletPrompt(){
+  const name=prompt('দোকানের নাম:'); if(!name) return;
+  const addr=prompt('ঠিকানা:','শিববাড়ি')||'';
+  const code=prompt('Outlet ID No:','')||'';
+  const mobile=prompt('মোবাইল নাম্বার:','017')||'';
+  const vc=confirm('ফ্রিজ (VC Cooler) আছে?');
+  const sb=confirm('সাইনবোর্ড আছে?');
+  const ws=confirm('Wholesale (Wh/s) দোকান?');
+  const newO={id:`${state.activeRouteId}-${Date.now()}`,routeId:state.activeRouteId,name,addr,code,mobile,vc,sb,ws,ordered:false,delivered:false,items:[]};
+  state.outlets.push(newO); state.selectedOutletId=newO.id; saveState(); renderAll();
+}
+function editOutlet(id){
+  const o=state.outlets.find(x=>x.id===id); if(!o) return;
+  const name=prompt('দোকানের নাম:',o.name); if(name) o.name=name;
+  const addr=prompt('ঠিকানা:',o.addr); if(addr!==null) o.addr=addr;
+  const code=prompt('Outlet ID No:',o.code||''); if(code!==null) o.code=code;
+  const mobile=prompt('মোবাইল:',o.mobile); if(mobile!==null) o.mobile=mobile;
+  o.vc=confirm('ফ্রিজ (VC Cooler) আছে?'); o.sb=confirm('সাইনবোর্ড আছে?'); o.ws=confirm('Wholesale (Wh/s) দোকান?');
+  saveState(); renderAll();
+}
+function deleteOutlet(id){ if(!confirm('দোকানটি মুছে ফেলবেন?')) return; state.outlets=state.outlets.filter(x=>x.id!==id); saveState(); renderAll(); }
+
+function renderProductGrid(){
+  const q=(document.getElementById('prodSearch').value||'').toLowerCase();
+  document.getElementById('prodGrid').innerHTML = state.products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{
+    const rate=(p.price/(p.pcs||1)).toFixed(2);
+    return `<button class="prod-btn" onclick="addProductToOrder(${p.id})"><strong>${p.name}</strong><small>${p.pcs} pcs • ${p.price} TK (Rate ${rate})</small></button>`;
+  }).join('');
+}
+function addProductToOrder(id){ const ex=state.currentOrder.find(x=>x.id===id); if(ex) ex.ctnQty+=1; else state.currentOrder.push({id,ctnQty:1}); renderOrderEntry(); renderMemo(); }
+function updateOrderQty(id,val){ const it=state.currentOrder.find(x=>x.id===id); if(it) it.ctnQty=Math.max(0,Number(val)||0); renderOrderEntry(); renderMemo(); }
+function removeOrderItem(id){ state.currentOrder=state.currentOrder.filter(x=>x.id!==id); renderOrderEntry(); renderMemo(); }
+function clearCurrentOrder(){ state.currentOrder=[]; renderOrderEntry(); renderMemo(); }
+
+function renderOrderEntry(){
+  const o=state.outlets.find(x=>x.id===state.selectedOutletId);
+  document.getElementById('activeOutletBadge').textContent=o?`${o.name}${o.code?' ('+o.code+')':''}`:'দোকান সিলেক্ট করুন';
+  document.getElementById('orderEntryBody').innerHTML = state.currentOrder.map((it,i)=>{
+    const p=state.products.find(x=>x.id===it.id); if(!p) return '';
+    const rate=+(p.price/(p.pcs||1)).toFixed(2);
+    return `<tr><td>${i+1}</td><td class="left">${p.name}</td><td>${p.pcs}</td>
+      <td><input type="number" min="0" value="${it.ctnQty}" style="width:55px;" onchange="updateOrderQty(${p.id},this.value)"></td>
+      <td>${rate}</td><td><b>${it.ctnQty*p.price}</b></td>
+      <td><button class="btn btn-primary btn-sm" onclick="removeOrderItem(${p.id})">✖</button></td></tr>`;
+  }).join('') || `<tr><td colspan="7">পণ্য সিলেক্ট করে অর্ডার যোগ করুন</td></tr>`;
+}
+function saveOrderToOutlet(){
+  const o=state.outlets.find(x=>x.id===state.selectedOutletId); if(!o) return alert('দোকান সিলেক্ট করুন।');
+  o.items=JSON.parse(JSON.stringify(state.currentOrder.filter(x=>x.ctnQty>0)));
+  o.ordered=o.items.length>0;
+  saveState(); renderAll(); alert(`${o.name} এর অর্ডার সেভ হয়েছে!`);
+}
+
+function renderMemo(){
+  const o=state.outlets.find(x=>x.id===state.selectedOutletId)||{};
+  mCompName.textContent=state.compName; mCompAddr.textContent=state.compAddr;
+  mSrName.textContent=state.srName; mSrCall.textContent=state.srCall;
+  mOutletName.textContent=o.name||'করিম স্টোর'; mOutletAddr.textContent=o.addr||'পুলিশ লাইন';
+  mOutletId.textContent=o.code||''; mOutletMob.textContent=o.mobile||'01518755412';
+  mOrderDate.textContent=state.orderDate; mDistName.textContent=state.distName;
+  mDistAddr.textContent=state.distAddr; mSrId.textContent=state.srId; mDelivDate.textContent=state.delivDate;
+  renderMemoPhotos();
+
+  let total=0;
+  memoItemsBody.innerHTML = state.currentOrder.filter(x=>x.ctnQty>0).map((it,i)=>{
+    const p=state.products.find(x=>x.id===it.id); if(!p) return '';
+    const rate=+(p.price/(p.pcs||1)).toFixed(1), price=it.ctnQty*p.price; total+=price;
+    return `<tr><td>${i+1}</td><td style="text-align:left;">${p.name}</td><td>${it.ctnQty}</td><td>${rate}</td><td>${price}</td></tr>`;
+  }).join('') || `<tr><td colspan="5">কোনো পণ্য নেই</td></tr>`;
+  const disc=Number(memoDiscount.value)||0;
+  mTotalBill.textContent=total; mDiscount.textContent=disc; mNetBill.textContent=Math.max(0,total-disc);
+}
+
+function getMemoPlainText(){ return printableMemo.innerText; }
+function shareToBluetoothPrint(){ const t=getMemoPlainText(); if(navigator.share) navigator.share({title:'PRAN Thermal Memo',text:t}).catch(()=>copyMemoText()); else {copyMemoText(); alert('মেমো কপি হয়েছে।');} }
+function copyMemoText(){ navigator.clipboard?.writeText(getMemoPlainText()); alert('Copied!'); }
+function downloadMemoTxt(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([getMemoPlainText()],{type:'text/plain;charset=utf-8'})); a.download='PRAN_Memo.txt'; a.click(); }
+function downloadMemoPDF(){
+  if(typeof html2pdf!=='undefined'){
+    html2pdf().from(printableMemo).set({margin:3,filename:'PRAN_Memo.pdf',html2canvas:{scale:2,useCORS:true}}).save().catch(()=>window.print());
+  } else {
+    window.print();
+  }
+}
+
+function renderCalendarP2(){
+  let h='';
+  for(let d=1;d<=31;d++){
+    const isFri=[2,9,16,23,30].includes(d);
+    const cls=isFri?(state.friStatus[d]==='closed'?'fri-closed':'fri-open'):'';
+    h+=`<div class="cal-cell ${cls} ${d===state.selectedDay?'active-day':''}" onclick="clickDay(${d},${isFri})">${d}${isFri?'(শুক্র)':''}</div>`;
+  }
+  calGridP2.innerHTML=h;
+  const r=ROUTES.find(x=>x.id===state.activeRouteId);
+  p2MonthLbl.textContent=state.monthName; p2SrName.textContent=state.srName;
+  p2DateDisplay.textContent=`${String(state.selectedDay).padStart(2,'0')}-${state.monthName}`;
+  p2RouteDisplay.textContent=r?r.name:'Bilashpur';
+  p2OutQty.textContent=state.totalOutletQty; p2WsQty.textContent=state.totalWholesaleQty;
+  p2VcQty.textContent=state.totalVcQty; p2SsQty.textContent=state.totalSuperShopQty;
+}
+function clickDay(d,isFri){ if(isFri) state.friStatus[d]=state.friStatus[d]==='closed'?'open':'closed'; state.selectedDay=d; saveState(); renderAll(); }
+
+function renderPage2Table(){
+  const labels=[],tgtArr=[],ordArr=[];
+  catTgtBody.innerHTML = state.products.map((p,i)=>{
+    const tgt=state.targets[p.id]||0, half=state.halfOrder[p.id]||0, full=state.salesCtn[p.id]||0;
+    const hShort=Math.max(0,tgt-half), hAch=tgt?Math.round((half/tgt)*100):0;
+    const fShort=Math.max(0,tgt-full), fAch=tgt?Math.round((full/tgt)*100):0, rdt=tgt+fShort;
+    labels.push(p.name.split('-')[0]); tgtArr.push(tgt*p.price); ordArr.push(full*p.price);
+    return `<tr><td>${i+1}</td><td class="left">${p.name}</td>
+      <td class="editable" onclick="editMapVal('targets',${p.id})">${tgt}</td><td>${tgt*p.price}</td>
+      <td class="editable" onclick="editMapVal('halfOrder',${p.id})">${half}</td><td>${hShort}</td><td class="${achClass(hAch)}">${hAch}%</td>
+      <td class="editable" onclick="editMapVal('salesCtn',${p.id})">${full}</td><td>${full*p.price}</td>
+      <td>${fShort}</td><td class="${achClass(fAch)}">${fAch}%</td><td>${rdt}</td></tr>`;
+  }).join('');
+  drawChart('catChart','bar',labels,[{label:'Target Value',data:tgtArr,backgroundColor:'#1565c0'},{label:'Order Value',data:ordArr,backgroundColor:'#15803d'}]);
+}
+
+function renderPage3(){
+  p3SrName.textContent=state.srName; p3MTarget.textContent=state.monthlyTarget; p3Month.textContent=state.monthName;
+  let totalOrd=0, totalSales=0;
+  state.outlets.forEach(o=>(o.items||[]).forEach(it=>{const p=state.products.find(x=>x.id===it.id); if(p) totalOrd+=it.ctnQty*p.price;}));
+  state.products.forEach(p=>totalSales+=(state.salesCtn[p.id]||0)*p.price);
+  const workLeft=Math.max(0,state.workingDaysTotal-state.outlets.filter(o=>o.delivered).length);
+  kpiMonthlyTgt.textContent=state.monthlyTarget.toLocaleString(); kpiWorkingDay.textContent=workLeft;
+  kpiTotalOrder.textContent=totalOrd.toLocaleString(); kpiTotalSales.textContent=totalSales.toLocaleString();
+
+  const baseDaily=Math.round(state.monthlyTarget/28);
+  let rdt=baseDaily, rows='', dL=[], dO=[], dS=[];
+  for(let d=1;d<=10;d++){
+    const ord=d===1?totalOrd:0, sal=d===1?totalSales:0;
+    const ach=rdt?Math.round((sal/rdt)*100):0, sh=Math.max(0,rdt-sal);
+    dL.push(`D${d}`); dO.push(ord); dS.push(sal);
+    rows+=`<tr><td>${d}</td><td>${baseDaily}</td><td>${ord}</td><td>0</td><td>${sal}</td><td>0</td><td>0</td><td>${sal}</td><td class="${achClass(ach)}">${ach}%</td><td>${sh}</td><td>${rdt}</td><td>${Math.max(0,28-d)}</td></tr>`;
+    rdt=baseDaily+sh;
+  }
+  dailyReportBody.innerHTML=rows;
+  drawChart('dailyChart','line',dL,[{label:'Order',data:dO,borderColor:'#1565c0',fill:false},{label:'Sales',data:dS,borderColor:'#15803d',fill:false}]);
+
+  const weeks=[['1st Week',25],['2nd Week',35],['3rd Week',25],['4th Week',15]];
+  const wAch=[];
+  weeklyTablesContainer.innerHTML = weeks.map(([w,pct])=>{
+    const wTgt=Math.round(state.monthlyTarget*pct/100), ach=wTgt?Math.min(120,Math.round((totalSales/wTgt)*100)):0;
+    wAch.push(ach);
+    return `<div style="margin-bottom:8px;"><b>🎯 ${w} Target-${pct}% (${wTgt} TK)</b><table><thead><tr><th>Day</th><th>Route</th><th>Target</th><th>Order</th><th>Sales</th><th>Achiv%</th></tr></thead><tbody>${ROUTES.map(r=>`<tr><td>${r.day}</td><td>${r.name}</td><td>${Math.round(wTgt/6)}</td><td>${Math.round(totalOrd/6)}</td><td>${Math.round(totalSales/6)}</td><td class="${achClass(ach)}">${ach}%</td></tr>`).join('')}</tbody></table></div>`;
+  }).join('');
+  drawChart('weeklyChart','bar',weeks.map(w=>w[0]),[{label:'Achievement %',data:wAch,backgroundColor:'#1e3a8a'}]);
+}
+
+function renderPage4(){
+  const tot=state.outlets.length, ok=state.outlets.filter(o=>o.ordered).length;
+  const vc=state.outlets.filter(o=>o.vc), vcAct=vc.filter(o=>o.delivered).length;
+  const ndPct=tot?Math.round((ok/tot)*100):0, vcPct=vc.length?Math.round((vcAct/vc.length)*100):0;
+  ndKpiGrid.innerHTML=`
+    <div class="kpi"><div class="val">${tot}</div><div class="lbl">Total Outlets</div></div>
+    <div class="kpi"><div class="val ${achClass(ndPct)}">${ok} (${ndPct}%)</div><div class="lbl">Ok ND ✅</div></div>
+    <div class="kpi"><div class="val">${tot-ok}</div><div class="lbl">No ND ❌</div></div>
+    <div class="kpi"><div class="val">${vc.length}</div><div class="lbl">Total VC</div></div>
+    <div class="kpi"><div class="val ${achClass(vcPct)}">${vcAct} (${vcPct}%)</div><div class="lbl">VC Active ✅</div></div>
+    <div class="kpi"><div class="val">${vc.length-vcAct}</div><div class="lbl">VC Inactive ❌</div></div>`;
+  drawChart('ndChart','bar',['Ok ND','No ND','VC Active','VC Inactive'],[ok,tot-ok,vcAct,vc.length-vcAct],['#15803d','#dc2626','#0284c7','#ea580c']);
+  ndTableBody.innerHTML = state.outlets.map(o=>{
+    const r=ROUTES.find(x=>x.id===o.routeId);
+    return `<tr><td>${r?r.bn:''}</td><td class="left">${o.name}${o.ws?' <b>(Wh/s)</b>':''}</td><td>${o.ordered?'Ok ND ✅':'No ND ❌'}</td><td>${o.vc?`${fridgeSymbolSVG()} ${o.delivered?'Active ✅':'Inactive ❌'}`:'-'}</td><td>${o.vc?`<button class="btn btn-green btn-sm" onclick="toggleDelivery('${o.id}')">Sales Update</button>`:'-'}</td></tr>`;
+  }).join('');
+}
+function toggleDelivery(id){ const o=state.outlets.find(x=>x.id===id); if(o){o.delivered=!o.delivered; saveState(); renderAll();} }
+
+function renderPage5(){
+  const labels=[],vals=[];
+  p5Body.innerHTML = state.products.map(p=>{
+    const tC=state.targets[p.id]||0, oC=state.salesCtn[p.id]||0, rC=state.returnStock[p.id]||0, sC=Math.max(0,oC-rC);
+    const rP=oC?((rC/oC)*100).toFixed(1):0, oP=tC?Math.round((oC/tC)*100):0, sP=oC?Math.round((sC/oC)*100):0;
+    labels.push(p.name.split('-')[0]); vals.push(sC*p.price);
+    return `<tr><td class="left">${p.name}</td><td>${tC}</td><td>${tC*p.price}</td><td>${oC}</td><td>${oC*p.price}</td><td>${sC}</td><td>${sC*p.price}</td><td>${rC}</td><td>${rC*p.price}</td><td>${rP}%</td><td>${Math.max(0,tC-oC)}</td><td>${Math.max(0,oC-sC)}</td><td class="${achClass(oP)}">${oP}%</td><td class="${achClass(sP)}">${sP}%</td></tr>`;
+  }).join('');
+  drawChart('p5PieChart','pie',labels.slice(0,8),vals.slice(0,8));
+}
+
+function renderPage6(){
+  const labels=[],vals=[];
+  const totalUpd=state.products.reduce((s,p)=>s+Math.max(0,(state.openingStock[p.id]||0)-(state.salesCtn[p.id]||0)+(state.returnStock[p.id]||0)+(state.chalanStock[p.id]||0)),0);
+  stockBody.innerHTML = state.products.map((p,i)=>{
+    const op=state.openingStock[p.id]||0, del=state.salesCtn[p.id]||0, ret=state.returnStock[p.id]||0, ch=state.chalanStock[p.id]||0;
+    const run=op-del+ret, upd=run+ch, pct=totalUpd?((Math.max(0,upd)/totalUpd)*100).toFixed(1):0;
+    labels.push(p.name.split('-')[0]); vals.push(Math.max(0,upd));
+    return `<tr><td>${i+1}</td><td class="left editable" onclick="editProductField(${p.id},'name')">${p.name}</td>
+      <td class="editable" onclick="editProductField(${p.id},'pcs')">${p.pcs}</td>
+      <td class="editable" onclick="editProductField(${p.id},'price')">${p.price}</td>
+      <td class="editable" onclick="editMapVal('openingStock',${p.id})">${op}</td>
+      <td class="editable" onclick="editMapVal('salesCtn',${p.id})">${del}</td>
+      <td class="editable" onclick="editMapVal('returnStock',${p.id})">${ret}</td>
+      <td class="editable" onclick="editMapVal('chalanStock',${p.id})">${ch}</td>
+      <td><b>${run}</b></td><td><b>${upd}</b></td><td>${pct}%</td>
+      <td><button class="btn btn-primary btn-sm" onclick="deleteProduct(${p.id})">✖</button></td></tr>`;
+  }).join('');
+  drawChart('stockPieChart','pie',labels.slice(0,8),vals.slice(0,8));
+}
+
+function drawChart(id,type,labels,dataOrSets,colors){
+  const ctx=document.getElementById(id); if(!ctx||typeof Chart==='undefined') return;
+  if(charts[id]) charts[id].destroy();
+  const datasets=Array.isArray(dataOrSets[0])?dataOrSets:[{label:'Value',data:dataOrSets,backgroundColor:colors||['#c62828','#1565c0','#15803d','#ea580c','#7c3aed','#0891b2','#be185d','#475569']}];
+  charts[id]=new Chart(ctx,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false}});
+}
+
+function exportBackup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='Rute_Chart_Backup.json'; a.click(); }
+function importBackup(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{state=JSON.parse(r.result); if(!state.memoPhotos) state.memoPhotos={leftBottle:'',banner:'',rightBottle:'',qr:''}; saveState(); renderAll(); alert('Backup imported!');}; r.readAsText(f); }
+
+function renderAll(){
+  topSubtitle.textContent=`${state.compName} • SR: ${state.srName} • ${state.distName}`;
+  renderRouteTabs(); renderOutlets(); renderProductGrid(); renderOrderEntry();
+  renderMemo(); renderCalendarP2(); renderPage2Table(); renderPage3();
+  renderPage4(); renderPage5(); renderPage6(); renderSettingsProducts();
+}
+</script>
+
+</body></html>
